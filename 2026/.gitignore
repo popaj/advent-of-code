@@ -1,0 +1,19 @@
+# Rust
+target/
+**/target/
+
+# Puzzle inputs
+**/inputs/*.txt
+**/inputs/*.input
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDEs
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
