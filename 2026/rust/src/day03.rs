@@ -1,28 +1,33 @@
 /*
-  What now, is this supposed to teach me a new word, `petrichor`, which is indeed an idiotic word
-  that i would have had not learned if i could have decided.
-  Why did ausies came up with this word?
+What now? Is this supposed to teach me a new word, `petrichor`? I would never have
+learned it if I could have decided. Why did the Aussies come up with this word?
 
-  Looking at the input, it reminds me at a wrong built inverted index from information retrieval.
-  where someone replaced the the 1s and 0s with the wrong characters. 
-  Nevertheless, let's build the inverted index of this input, where each line is a row of the matrix.
+Looking at the input, it reminds me of a wrongly built inverted index from information
+retrieval, where someone replaced the 1s and 0s with the wrong characters. Nevertheless,
+let's build the inverted index of this input, where each line is a row (vector) of the matrix.
 
-  ... then what?
+... then what?
 
-  Now i start traversing the matrix row by row. I store the position of the first positive (1) that i find.
-  At the encounter with the second `1` i calculate the ∆ of the x-values, and check whether it is a square:
-  (x/y) (x1/y1) ∆ = x1 -x;
-  Check if exists:
-  · (x/y+∆)
-  · (x1/y1+∆)
+I traverse the matrix row by row. I store the position of the first tree (#, or 1)
+that I find. At the second tree I calculate the distance ∆ = x1 - x and check whether
+the two trees are the top edge of a square. The top corners are (x/y) and (x1/y), so
+both are in the same row. The square exists if there are trees at:
+· (x/y+∆)
+· (x1/y+∆)
 
-  for the second found `1`i would set theh position with its coordinates.
+Then the second tree becomes the new stored position.
 
-  But here i made a thought mistake. since, this case doesn't apply.
-  #··#··#
-  The first tree or `1` could also be square with the third x, so
-  each line i have to iterate n-1, but the last of the trees that are in this
+Here I made a mistake in my thinking. This doesn't work for:
 
+#..#..#
+
+The first tree can also form a square with the third one, but my approach only ever
+pairs neighbouring trees. So every tree has to be paired with every tree after it in
+the row. The first tree has n-1 partners, the second n-2, and so on, and the last tree
+has none. That is n(n-1)/2 pairs per row.
+
+Since a square needs ∆ rows below its top edge, the last row can never hold a top edge,
+and for every pair I still have to check that y+∆ is inside the grid.
  */
 
 use std::fs;
@@ -94,6 +99,15 @@ fn calculate_squares(grid: &[Vec<bool>]) -> usize {
     count
 }
 
+/*
+  Like in Part 1, I scan the grid line by line. Every tree A is a possible
+  first corner. For every later cell B in the allowed region (same row to
+  the right, or any row below and to the right), I skip it if it's ground.
+  If it's a tree, I compute v = B − A = (dx, dy) and rotate it to
+  w = (−dy, dx). The other two corners are B + w and A + w. If both are
+  inside the grid and are trees, I count one square. Part 1 is the special
+  case dy = 0.
+ */
 
 fn calculate_rotated_squares(grid: &[Vec<bool>]) -> usize {
     let height = grid.len() as i32;
