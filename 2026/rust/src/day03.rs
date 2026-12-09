@@ -47,6 +47,9 @@ fn main() -> std::io::Result<()> {
     let total_squares = calculate_squares(&grid);
     println!("{width} x {} -> {total_squares} squares", grid.len());
 
+    let total_rotated_squares = calculate_rotated_squares(&grid);
+    println!("{width} x {} -> {total_rotated_squares} rotated quares", grid.len());
+
     Ok(())
 }
 
@@ -83,6 +86,48 @@ fn calculate_squares(grid: &[Vec<bool>]) -> usize {
 
                 if is_square {
                     count += 1;
+                }
+            }
+        }
+    }
+
+    count
+}
+
+
+fn calculate_rotated_squares(grid: &[Vec<bool>]) -> usize {
+    let height = grid.len() as i32;
+    let width = grid[0].len() as i32;
+    let mut count = 0;
+
+    let is_tree = |x: i32, y: i32| -> bool {
+        let in_bounds = x >= 0 && x < width && y >= 0 && y < height;
+        in_bounds && grid[y as usize][x as usize]
+    };
+
+    for y in 0..height {
+        for x in 0..width {
+            if !is_tree(x, y) {
+                continue;
+            }
+
+            // side vector to the second corner, restricted to one quadrant
+            for dx in 1..width {
+                for dy in 0..height {
+                    let (second_x, second_y) = (x + dx, y + dy);
+                    if !is_tree(second_x, second_y) {
+                        continue;
+                    }
+
+                    // rotate the side vector by 90 degrees
+                    let (turn_x, turn_y) = (-dy, dx);
+
+                    let third_is_tree = is_tree(second_x + turn_x, second_y + turn_y);
+                    let fourth_is_tree = is_tree(x + turn_x, y + turn_y);
+
+                    if third_is_tree && fourth_is_tree {
+                        count += 1;
+                    }
                 }
             }
         }
