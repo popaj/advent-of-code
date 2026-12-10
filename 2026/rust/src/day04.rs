@@ -61,7 +61,11 @@ fn main() -> std::io::Result<()>{
         k_sum += calculate_smallest_k(line);
     }
 
+    let whole_barcode: String = text.lines().collect();
+    let smallest_k = calculate_smallest_k(&whole_barcode);
+
     println!("The sum of the smallest k's: {k_sum}");
+    println!("The k of the whole input is: {smallest_k}");
 
     Ok(())
 }
